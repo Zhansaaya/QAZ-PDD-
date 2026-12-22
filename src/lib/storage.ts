@@ -1,4 +1,4 @@
-import type { AppState } from '../types';
+import type { AppState, CourseState } from '../types';
 
 /**
  * Слой хранения. Сейчас — LocalStorage. Чтобы подключить авторизацию и облачную БД,
@@ -54,6 +54,7 @@ export function initialState(): AppState {
     bestStreak: 0,
     lastQuizFingerprint: null,
     lastStudyAt: null,
+    course: emptyCourse(),
   };
 }
 
@@ -71,7 +72,25 @@ export function normalizeState(input: unknown): AppState {
     favorites: Array.isArray(s.favorites) ? s.favorites : [],
     quizHistory: Array.isArray(s.quizHistory) ? s.quizHistory : [],
     daily: s.daily && typeof s.daily === 'object' ? s.daily : {},
+    course: normalizeCourse(s.course),
   } as AppState;
+}
+
+export function emptyCourse(): CourseState {
+  return { lessons: {}, last: null, results: [], correct: 0, wrong: 0 };
+}
+
+function normalizeCourse(c: unknown): CourseState {
+  const base = emptyCourse();
+  if (!c || typeof c !== 'object') return base;
+  const s = c as Partial<CourseState>;
+  return {
+    lessons: s.lessons && typeof s.lessons === 'object' ? s.lessons : {},
+    last: typeof s.last === 'string' ? s.last : null,
+    results: Array.isArray(s.results) ? s.results : [],
+    correct: Number.isFinite(s.correct) ? Number(s.correct) : 0,
+    wrong: Number.isFinite(s.wrong) ? Number(s.wrong) : 0,
+  };
 }
 
 export function exportState(state: AppState): string {

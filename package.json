@@ -1,15 +1,16 @@
 {
   "name": "qaz-pdd",
   "private": true,
-  "version": "1.0.0",
-  "description": "QAZ PDD — интерактивное изучение дорожных знаков Республики Казахстан",
+  "version": "2.0.0",
+  "description": "QAZ PDD — платформа обучения ПДД Республики Казахстан: курс из 12 модулей, тесты, экзамен, дорожные знаки и справочник законов",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "import:catalog": "node scripts/import-catalog.mjs"
+    "import:catalog": "node scripts/import-catalog.mjs",
+    "validate:course": "tsx scripts/validate-course.ts"
   },
   "dependencies": {
     "lucide-react": "^0.460.0",
@@ -22,6 +23,7 @@
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.0",
     "tailwindcss": "^4.0.0",
+    "tsx": "^4.19.0",
     "typescript": "^5.6.0",
     "vite": "^6.0.0"
   }

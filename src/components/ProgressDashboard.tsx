@@ -6,6 +6,8 @@ import { LEVEL_LABEL, TYPE_KEY } from '../i18n';
 import type { Level } from '../types';
 import { Card, LevelDot, PageHeader, ProgressBar, ProgressRing, Segmented, categoryName, useT } from './ui';
 import { SignImage } from './SignImage';
+import { CourseProgress } from './course/OtherPages';
+import { ct } from '../course/strings';
 
 const LEVEL_ORDER: Level[] = ['new', 'learning', 'familiar', 'mastered', 'review'];
 
@@ -24,6 +26,8 @@ export function ProgressDashboard() {
   return (
     <div className="space-y-6">
       <PageHeader title={tr('nav_progress')} />
+      <CourseProgress />
+      <h2 className="pt-2 text-lg font-bold text-slate-900">{ct(state.lang, 'prog_signs')}</h2>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr] [&>*]:min-w-0">
         <Card className="p-6">

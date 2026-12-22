@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
-import type { AppState, Grade, Lang, QuizResult } from '../types';
+import type { AppState, CourseResult, Grade, Lang, QuizResult } from '../types';
 import { applyGrade } from '../lib/srs';
-import { initialState, localStorageAdapter, type StorageAdapter } from '../lib/storage';
+import { emptyCourse, initialState, localStorageAdapter, normalizeState, type StorageAdapter } from '../lib/storage';
+import { PASS_RATIO } from '../course/progress';
 import { dayKey } from '../lib/stats';
 
 type Action =
@@ -14,6 +15,11 @@ type Action =
   | { type: 'setShowBoth'; value: boolean }
   | { type: 'setLearnPos'; key: string; index: number }
   | { type: 'setLearnPool'; pool: string }
+  | { type: 'courseOpen'; lessonId: string }
+  | { type: 'courseAnswer'; correct: boolean }
+  | { type: 'courseFinish'; result: CourseResult }
+  | { type: 'courseResetLesson'; lessonId: string }
+  | { type: 'courseReset' }
   | { type: 'reset' };
 
 function bumpDay(state: AppState, patch: Partial<Record<'answers' | 'correct' | 'studied' | 'tests', number>>) {
@@ -74,6 +80,44 @@ function reducer(state: AppState, a: Action): AppState {
       return { ...state, learnPool: a.pool };
     case 'setLearnPos':
       return { ...state, learnPos: { ...(state.learnPos ?? {}), [a.key]: a.index } };
+    case 'courseOpen': {
+      const c = state.course ?? emptyCourse();
+      const now = Date.now();
+      const lp = c.lessons[a.lessonId] ?? { opened: now, done: false, best: 0, attempts: 0, at: now };
+      return { ...state, course: { ...c, last: a.lessonId, lessons: { ...c.lessons, [a.lessonId]: { ...lp, at: now } } } };
+    }
+    case 'courseAnswer': {
+      const c = state.course ?? emptyCourse();
+      return {
+        ...state,
+        course: { ...c, correct: c.correct + (a.correct ? 1 : 0), wrong: c.wrong + (a.correct ? 0 : 1) },
+        lastStudyAt: Date.now(),
+        daily: bumpDay(state, { answers: 1, correct: a.correct ? 1 : 0 }),
+      };
+    }
+    case 'courseFinish': {
+      const c = state.course ?? emptyCourse();
+      const r = a.result;
+      let lessons = c.lessons;
+      if (r.kind === 'lesson') {
+        const now = Date.now();
+        const lp = c.lessons[r.ref] ?? { opened: now, done: false, best: 0, attempts: 0, at: now };
+        const ratio = r.total ? r.correct / r.total : 0;
+        lessons = {
+          ...c.lessons,
+          [r.ref]: { ...lp, attempts: lp.attempts + 1, best: Math.max(lp.best, ratio), done: lp.done || ratio >= PASS_RATIO, at: now },
+        };
+      }
+      return { ...state, course: { ...c, lessons, results: [r, ...c.results].slice(0, 300) }, daily: bumpDay(state, { tests: 1 }) };
+    }
+    case 'courseResetLesson': {
+      const c = state.course ?? emptyCourse();
+      const lp = c.lessons[a.lessonId];
+      if (!lp) return state;
+      return { ...state, course: { ...c, lessons: { ...c.lessons, [a.lessonId]: { ...lp, done: false, best: 0 } } } };
+    }
+    case 'courseReset':
+      return { ...state, course: emptyCourse() };
     case 'reset':
       return { ...initialState(), lang: state.lang, showBoth: state.showBoth };
   }
@@ -93,7 +137,15 @@ export function StoreProvider({ children, adapter = localStorageAdapter }: { chi
 
   useEffect(() => {
     adapter.load().then((s) => {
-      if (s) dispatch({ type: 'hydrate', state: { ...initialState(), ...s } });
+      if (s) {
+        let next: AppState;
+        try {
+          next = normalizeState(s);
+        } catch {
+          next = { ...initialState(), ...s };
+        }
+        dispatch({ type: 'hydrate', state: next });
+      }
       setReady(true);
     });
   }, [adapter]);

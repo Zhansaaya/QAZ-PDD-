@@ -106,4 +106,34 @@ export interface AppState {
   lastStudyAt: number | null;
   learnPos?: Record<string, number>; // позиция в режиме «Обучение» по категориям
   learnPool?: string; // выбранная категория в режиме «Обучение»
+  course?: CourseState; // прогресс курса «Обучение ПДД»
+}
+
+/* ---------- Курс «Обучение ПДД» ---------- */
+
+export interface LessonProgress {
+  opened: number; // когда открыт впервые
+  done: boolean; // тест урока сдан (≥ 2/3)
+  best: number; // лучший результат, доля 0..1
+  attempts: number;
+  at: number; // последнее действие
+}
+
+export interface CourseResult {
+  id: string;
+  kind: 'lesson' | 'module' | 'exam';
+  ref: string; // id урока / модуля / 'exam'
+  at: number;
+  total: number;
+  correct: number;
+  passed: boolean;
+  wrong: string[]; // id вопросов с ошибкой
+}
+
+export interface CourseState {
+  lessons: Record<string, LessonProgress>;
+  last: string | null; // последний открытый урок
+  results: CourseResult[]; // история тестов, новые первыми
+  correct: number;
+  wrong: number;
 }

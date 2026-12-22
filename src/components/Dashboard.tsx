@@ -5,6 +5,7 @@ import { CATEGORIES, SIGNS } from '../data/catalog';
 import { navigate } from '../router';
 import { Button, Card, ProgressBar, ProgressRing, categoryName, useT } from './ui';
 import { SignImage } from './SignImage';
+import { HomeCourseCard } from './course/OtherPages';
 import type { ReactNode } from 'react';
 
 function Stat({ icon, label, value, testId, tone = 'text-brand-700 bg-brand-50', className = '' }: { icon: ReactNode; label: string; value: ReactNode; testId?: string; tone?: string; className?: string }) {
@@ -27,6 +28,7 @@ export function Dashboard() {
 
   return (
     <div className="space-y-6">
+      <HomeCourseCard />
       <Card className="overflow-hidden">
         <div className="grid gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-center">
           <div>

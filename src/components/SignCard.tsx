@@ -16,7 +16,7 @@ export function SignCard({ sign, flipped, onFlip }: { sign: Sign; flipped: boole
   return (
     <div className="flip-scene mx-auto w-full max-w-xl">
       <div
-        className={`flip-card relative h-[min(460px,calc(100dvh-17rem))] min-h-[340px] w-full cursor-pointer lg:h-[min(500px,calc(100dvh-8.5rem))] lg:min-h-[360px] ${flipped ? 'is-flipped' : ''}`}
+        className={`flip-card relative h-[min(460px,calc(100dvh-20rem))] min-h-[340px] w-full cursor-pointer lg:h-[min(500px,calc(100dvh-11.5rem))] lg:min-h-[360px] ${flipped ? 'is-flipped' : ''}`}
         onClick={onFlip}
         data-testid="sign-card"
         role="button"
